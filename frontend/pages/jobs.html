@@ -1,0 +1,154 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Browse Jobs – CampusJob</title>
+  <link rel="stylesheet" href="../css/style.css" />
+</head>
+<body>
+
+<div id="navbar"></div>
+
+<!-- Page banner -->
+<div class="page-banner">
+  <h1>Browse Campus Jobs</h1>
+  <p>Find part-time work, internships, and campus opportunities</p>
+</div>
+
+<!-- Filters bar -->
+<div class="filters-bar">
+  <div class="container">
+    <div class="filters-inner">
+
+      <!-- Keyword search -->
+      <div class="search-input-wrap">
+        <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+          <circle cx="11" cy="11" r="8"/><path d="m21 21-4.35-4.35"/>
+        </svg>
+        <input type="text" id="searchInput" class="search-input" placeholder="Search jobs, skills, companies…" />
+      </div>
+
+      <!-- Category filter -->
+      <select id="categoryFilter" class="filter-select">
+        <option value="">All Categories</option>
+        <option>Tutoring</option>
+        <option>Research</option>
+        <option>IT</option>
+        <option>Library</option>
+        <option>Administration</option>
+        <option>Food Services</option>
+        <option>Sports</option>
+      </select>
+
+      <!-- Type filter -->
+      <select id="typeFilter" class="filter-select">
+        <option value="">All Types</option>
+        <option>Part-time</option>
+        <option>Internship</option>
+        <option>Full-time</option>
+        <option>Volunteer</option>
+      </select>
+
+      <!-- Location filter -->
+      <input type="text" id="locationFilter" class="filter-select" style="width:160px;" placeholder="📍 Location…" />
+
+      <button class="btn btn-primary" onclick="applyFilters()">Search</button>
+      <button class="btn btn-outline btn-sm" onclick="resetFilters()">Reset</button>
+    </div>
+  </div>
+</div>
+
+<!-- Jobs list -->
+<section class="section-sm">
+  <div class="container">
+    <div class="results-bar">
+      <span id="resultCount"></span>
+    </div>
+    <div class="jobs-grid" id="jobsGrid">
+      <div class="spinner-wrap" style="grid-column:1/-1">
+        <div class="spinner"></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<div id="footer"></div>
+
+<script src="../js/app.js"></script>
+<script>
+  let debounceTimer;
+
+  // Load jobs from API with optional filter params
+  async function loadJobs(params = {}) {
+    const grid    = document.getElementById('jobsGrid');
+    const countEl = document.getElementById('resultCount');
+    grid.innerHTML = '<div class="spinner-wrap" style="grid-column:1/-1"><div class="spinner"></div></div>';
+
+    try {
+      const qs = new URLSearchParams(
+        Object.fromEntries(Object.entries(params).filter(([,v]) => v))
+      ).toString();
+      const jobs = await api('/jobs' + (qs ? '?' + qs : ''));
+
+      countEl.textContent = `${jobs.length} job${jobs.length !== 1 ? 's' : ''} found`;
+
+      if (jobs.length === 0) {
+        grid.innerHTML = `
+          <div class="empty-state" style="grid-column:1/-1">
+            <div class="empty-icon">🔍</div>
+            <h3>No jobs match your search</h3>
+            <p>Try different keywords or clear your filters</p>
+            <button class="btn btn-outline" style="margin-top:20px" onclick="resetFilters()">Clear Filters</button>
+          </div>`;
+      } else {
+        grid.innerHTML = jobs.map(buildJobCard).join('');
+      }
+    } catch (err) {
+      grid.innerHTML = '<p style="grid-column:1/-1;color:var(--coral);padding:20px;">Failed to load jobs. Is the server running?</p>';
+    }
+  }
+
+  function getFilters() {
+    return {
+      keyword:  document.getElementById('searchInput').value.trim(),
+      category: document.getElementById('categoryFilter').value,
+      type:     document.getElementById('typeFilter').value,
+      location: document.getElementById('locationFilter').value.trim(),
+    };
+  }
+
+  function applyFilters() { loadJobs(getFilters()); }
+
+  function resetFilters() {
+    document.getElementById('searchInput').value   = '';
+    document.getElementById('categoryFilter').value = '';
+    document.getElementById('typeFilter').value     = '';
+    document.getElementById('locationFilter').value = '';
+    loadJobs();
+  }
+
+  // Live search with debounce
+  document.addEventListener('DOMContentLoaded', () => {
+    ['searchInput','locationFilter'].forEach(id => {
+      document.getElementById(id)?.addEventListener('input', () => {
+        clearTimeout(debounceTimer);
+        debounceTimer = setTimeout(applyFilters, 400);
+      });
+    });
+
+    ['categoryFilter','typeFilter'].forEach(id => {
+      document.getElementById(id)?.addEventListener('change', applyFilters);
+    });
+
+    // Pre-fill from URL query params (e.g. ?category=Tutoring)
+    const urlParams = new URLSearchParams(window.location.search);
+    if (urlParams.get('category')) {
+      document.getElementById('categoryFilter').value = urlParams.get('category');
+    }
+
+    loadJobs(Object.fromEntries(urlParams));
+  });
+</script>
+</body>
+</html>

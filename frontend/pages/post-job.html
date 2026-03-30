@@ -1,0 +1,149 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Post a Job – CampusJob</title>
+  <link rel="stylesheet" href="../css/style.css" />
+</head>
+<body>
+
+<div id="navbar"></div>
+
+<div class="page-banner">
+  <h1>Post a Campus Job</h1>
+  <p>Reach hundreds of talented students on campus</p>
+</div>
+
+<section class="section-sm">
+  <div class="container" style="max-width:720px;">
+
+    <!-- Not logged-in warning -->
+    <div id="authWarning" class="hidden" style="background:#fff3cd;border:1px solid #f5c842;border-radius:var(--radius);padding:16px 20px;margin-bottom:24px;font-size:14px;">
+      ⚠️ You must be <strong>logged in as admin</strong> to post a job.
+      <a href="/pages/login.html" style="color:var(--teal);font-weight:600;"> Login here →</a>
+    </div>
+
+    <div style="background:var(--white);border:1px solid var(--border);border-radius:var(--radius-lg);padding:40px;box-shadow:var(--shadow-sm);">
+      <h2 style="margin-bottom:6px;">Job Details</h2>
+      <p style="color:var(--text-light);margin-bottom:32px;font-size:14px;">Fill in all fields to create your job listing</p>
+
+      <form id="postJobForm">
+        <div class="form-row">
+          <div class="form-group">
+            <label class="form-label">Job Title *</label>
+            <input type="text" name="title" class="form-control" placeholder="e.g. Library Assistant" required />
+          </div>
+          <div class="form-group">
+            <label class="form-label">Company / Department *</label>
+            <input type="text" name="company" class="form-control" placeholder="e.g. University Library" required />
+          </div>
+        </div>
+
+        <div class="form-row">
+          <div class="form-group">
+            <label class="form-label">Location *</label>
+            <input type="text" name="location" class="form-control" placeholder="e.g. Campus – Block A" required />
+          </div>
+          <div class="form-group">
+            <label class="form-label">Category *</label>
+            <select name="category" class="form-control" required>
+              <option value="">Select category…</option>
+              <option>Tutoring</option>
+              <option>Research</option>
+              <option>IT</option>
+              <option>Library</option>
+              <option>Administration</option>
+              <option>Food Services</option>
+              <option>Sports</option>
+            </select>
+          </div>
+        </div>
+
+        <div class="form-row">
+          <div class="form-group">
+            <label class="form-label">Job Type *</label>
+            <select name="type" class="form-control" required>
+              <option value="">Select type…</option>
+              <option>Part-time</option>
+              <option>Internship</option>
+              <option>Full-time</option>
+              <option>Volunteer</option>
+            </select>
+          </div>
+          <div class="form-group">
+            <label class="form-label">Salary / Stipend</label>
+            <input type="text" name="salary" class="form-control" placeholder="e.g. $12/hr or Negotiable" />
+          </div>
+        </div>
+
+        <div class="form-group">
+          <label class="form-label">Description *</label>
+          <textarea name="description" class="form-control" rows="5" placeholder="Describe the role, responsibilities, and what a typical day looks like…" required></textarea>
+        </div>
+
+        <div class="form-group">
+          <label class="form-label">Requirements</label>
+          <textarea name="requirements" class="form-control" rows="3" placeholder="List any skills, GPA, or experience requirements…"></textarea>
+        </div>
+
+        <div class="form-row">
+          <div class="form-group">
+            <label class="form-label">Application Deadline</label>
+            <input type="date" name="deadline" class="form-control" />
+          </div>
+          <div class="form-group">
+            <label class="form-label">Contact Email *</label>
+            <input type="email" name="contactEmail" class="form-control" placeholder="hr@university.edu" required />
+          </div>
+        </div>
+
+        <button type="submit" id="submitBtn" class="btn btn-primary btn-full btn-lg" style="margin-top:10px;">
+          Post Job Listing →
+        </button>
+      </form>
+    </div>
+
+  </div>
+</section>
+
+<div id="footer"></div>
+
+<script src="../js/app.js"></script>
+<script>
+  document.addEventListener('DOMContentLoaded', () => {
+    // Show warning if not admin
+    if (!Auth.isAdmin()) {
+      document.getElementById('authWarning').classList.remove('hidden');
+      document.getElementById('postJobForm').querySelectorAll('input,textarea,select,button')
+        .forEach(el => el.disabled = true);
+    }
+  });
+
+  document.getElementById('postJobForm').addEventListener('submit', async function(e) {
+    e.preventDefault();
+    if (!Auth.isAdmin()) { showToast('Admin access required', 'error'); return; }
+
+    const btn = document.getElementById('submitBtn');
+    btn.disabled = true;
+    btn.textContent = 'Posting…';
+
+    // Gather form data
+    const data = Object.fromEntries(new FormData(this));
+
+    try {
+      const job = await api('/jobs', {
+        method: 'POST',
+        body:   JSON.stringify(data),
+      });
+      showToast('Job posted successfully! 🎉', 'success');
+      setTimeout(() => { window.location.href = '/pages/job-detail.html?id=' + job._id; }, 1200);
+    } catch (err) {
+      showToast(err.message, 'error');
+      btn.disabled = false;
+      btn.textContent = 'Post Job Listing →';
+    }
+  });
+</script>
+</body>
+</html>

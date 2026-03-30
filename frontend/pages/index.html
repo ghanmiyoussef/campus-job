@@ -1,0 +1,119 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>CampusJob – Find Student Jobs on Campus</title>
+  <link rel="stylesheet" href="../css/style.css" />
+</head>
+<body>
+
+
+<div id="navbar"></div>
+
+
+<section class="hero">
+  <div class="container hero-inner">
+    <div class="hero-text">
+      <div class="hero-eyebrow">🎓 Built for University Students</div>
+      <h1>Find Your Perfect <em>Campus Job</em> Today</h1>
+      <p class="hero-subtitle">
+        Discover part-time roles, internships, tutoring gigs, and campus opportunities 
+        designed to fit around your studies and help you grow your career.
+      </p>
+      <div class="hero-actions">
+        <a href="/pages/jobs.html" class="btn btn-primary btn-lg">
+          Browse All Jobs →
+        </a>
+        <a href="/pages/post-job.html" class="btn btn-outline-white btn-lg">
+          Post a Job
+        </a>
+      </div>
+      <div class="hero-stats">
+        <div>
+          <span class="hero-stat-num" id="statJobs">—</span>
+          <span class="hero-stat-label">Active Jobs</span>
+        </div>
+        <div>
+          <span class="hero-stat-num">8+</span>
+          <span class="hero-stat-label">Categories</span>
+        </div>
+        <div>
+          <span class="hero-stat-num">100%</span>
+          <span class="hero-stat-label">Campus-Verified</span>
+        </div>
+      </div>
+    </div>
+
+    
+    <div class="hero-visual">
+      <div class="hero-card-stack">
+        <div class="hero-card hero-card-back">
+          <div class="hc-title">Research Assistant</div>
+          <div class="hc-company">Dept. of Biology</div>
+          <div class="hc-badge">Part-time</div>
+        </div>
+        <div class="hero-card hero-card-main">
+          <div class="hc-title">Math Tutor</div>
+          <div class="hc-company">Campus Mathematics Dept.</div>
+          <div class="hc-badge">Tutoring</div>
+          <div class="hc-salary">$15 / hr</div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+
+<section class="section" style="background: var(--white);">
+  <div class="container">
+    <div class="section-heading">
+      <div class="eyebrow">🔥 Hot Right Now</div>
+      <h2>Featured Opportunities</h2>
+      <p>Hand-picked campus roles to get you started quickly</p>
+    </div>
+    <div class="jobs-grid" id="featuredJobs">
+      <!-- Cards injected by JS -->
+      <div class="spinner-wrap" style="grid-column:1/-1">
+        <div class="spinner"></div>
+      </div>
+    </div>
+    <div class="text-center" style="margin-top: 40px;">
+      <a href="/pages/jobs.html" class="btn btn-secondary btn-lg">View All Jobs →</a>
+    </div>
+  </div>
+</section>
+
+
+
+
+<!-- Footer (rendered by app.js) -->
+<div id="footer"></div>
+
+<script src="../js/app.js"></script>
+<script>
+  // Load featured jobs (latest 6)
+  async function loadFeatured() {
+    const el = document.getElementById('featuredJobs');
+    try {
+      const jobs = await api('/jobs');
+      // Update job count stat
+      document.getElementById('statJobs').textContent = jobs.length + '+';
+      // Show first 6
+      const featured = jobs.slice(0, 6);
+      el.innerHTML = featured.length
+        ? featured.map(buildJobCard).join('')
+        : '<div class="empty-state"><div class="empty-icon">📭</div><h3>No jobs yet – check back soon!</h3></div>';
+    } catch (err) {
+      el.innerHTML = '<p style="color:var(--coral);padding:20px;">Could not load jobs. Make sure the server is running.</p>';
+    }
+  }
+
+  function browseCat(cat) {
+    window.location.href = `/pages/jobs.html?category=${encodeURIComponent(cat)}`;
+  }
+
+  loadFeatured();
+</script>
+</body>
+</html>
